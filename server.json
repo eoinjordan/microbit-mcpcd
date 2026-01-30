@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.eoinjordan/microbit-claude-mcp",
+  "title": "micro:bit MCP Server",
+  "description": "Edit and build micro:bit v2 CODAL projects via MCP tools.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/eoinjordan/microbit-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "microbit-claude-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MICROBIT_API_URL",
+          "description": "Full REST base URL for the local microbit MCP proxy.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "MICROBIT_API_PORT",
+          "description": "REST port for the local microbit MCP proxy.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
