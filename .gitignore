@@ -1,4 +1,39 @@
 node_modules
 /dist
 /build
+.publish-ignore: publish/build artifacts and temporary signing files
+# Build outputs
+dist/
+build/
+target/
+**/build/
+**/dist/
+# Android outputs
+**/android/app/build/
+*.apk
+*.aab
+# Windows/Tauri outputs
+apps/windows/target/
+target/release/bundle/
+*.msi
+*.exe
+# Temporary / signing
+*.jks
+*.keystore
+keystore.jks
+key.properties
+*.p12
+codesign.p12
+codesign.pfx
+service_account.json
+SERVICE_ACCOUNT_JSON
+server.tmp
+mcp-publisher
+mcp-publisher*
+# Misc
+*.tgz
+.env
+.DS_Store
+.vscode/
+npm-debug.log
 .env
