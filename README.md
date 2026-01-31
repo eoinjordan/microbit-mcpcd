@@ -72,6 +72,22 @@ If your REST server is not on the default port, set one of:
 }
 ```
 
+## Tutorial (10 minutes)
+
+1) Start the REST server.
+2) Validate the project:
+   - `POST /validate`
+   - Body: `{ "projectRoot": "/path/to/microbit-v2" }`
+3) Read the main source:
+   - `POST /read_source`
+   - Body: `{ "projectRoot": "/path/to/microbit-v2" }`
+4) Write a small change:
+   - `POST /write_source`
+   - Body: `{ "projectRoot": "/path/to/microbit-v2", "content": "// your code" }`
+5) Build (optional):
+   - `POST /build`
+   - Body: `{ "projectRoot": "/path/to/microbit-v2" }`
+
 ## Environment variables
 - `PORT`: REST server port (default `3040`)
 - `MICROBIT_API_URL`: REST base URL for the MCP bridge
