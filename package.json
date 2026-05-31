@@ -1,10 +1,11 @@
 {
     "name":  "microbit-claude-mcp",
-    "version":  "0.1.0",
-    "description":  "MCP server for micro:bit v2 CODAL projects (REST + stdio).",
+    "version":  "0.2.0",
+    "description":  "MCP server for BBC micro:bit: CODAL firmware tools, MakeCode TypeScript projects, and a human-in-the-loop MicroPython help desk for classrooms.",
     "main":  "dist/index.js",
     "bin":  {
-                "microbit-claude-mcp":  "./dist/index.js"
+                "microbit-claude-mcp":  "./dist/index.js",
+                "microbit-claude-mcp-mcp":  "./build/mcp.js"
             },
     "scripts":  {
                     "dev":  "ts-node-dev src/index.ts",
@@ -17,9 +18,13 @@
                      "mcp",
                      "microbit",
                      "codal",
+                     "makecode",
+                     "pxt",
+                     "micropython",
                      "embedded",
                      "education",
-                     "agent"
+                     "agent",
+                     "classroom"
                  ],
     "author":  "Eoin Jordan",
     "license":  "MIT",
