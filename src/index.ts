@@ -2,9 +2,13 @@ import express, { Request, Response } from "express";
 import fs from "fs";
 import path from "path";
 import { spawn } from "child_process";
+import { createHelpDeskRouter, helpDeskStatus } from "./help-desk";
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "4mb" }));
+
+// Help desk — student UI at /help, teacher UI at /help/teacher
+app.use("/help", createHelpDeskRouter());
 
 const DEFAULT_MAIN = path.join("source", "main.cpp");
 
@@ -90,7 +94,7 @@ const runBuild = (projectRoot: string, timeoutMs: number): Promise<{ exitCode: n
 };
 
 app.get("/health", (_req: Request, res: Response) => {
-  res.json({ status: "ok" });
+  res.json({ status: "ok", ...helpDeskStatus() });
 });
 
 app.post("/validate", (req: Request, res: Response) => {

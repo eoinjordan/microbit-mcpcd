@@ -2,6 +2,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import axios from "axios";
+import {
+  actionSubmitHelp,
+  actionListRequests,
+  actionGetRequest,
+  actionReviewRequest,
+  actionGetResponse,
+  type HelpType,
+} from "./help-desk";
 
 const apiBaseUrl = (() => {
   const explicit = process.env.MICROBIT_API_URL?.trim();
@@ -109,6 +117,102 @@ server.registerTool(
   async ({ projectRoot, timeoutMs }) => {
     const result = await callLocal("/build", { projectRoot, timeoutMs });
     return { content: [{ type: "text", text: JSON.stringify(result) }] };
+  }
+);
+
+// ─── Help desk tools ──────────────────────────────────────────────────────────
+
+server.registerTool(
+  "submit_help",
+  {
+    description: "Submit a micro:bit MicroPython help request from a student. Triggers async LLM hint generation; teacher must review before the student sees the hint. Returns a request ID.",
+    inputSchema: {
+      studentName: z.string().describe("Student's first name."),
+      code: z.string().describe("The student's MicroPython source code."),
+      question: z.string().describe("What the student is asking — what's wrong or what they want to add."),
+      helpType: z.enum(["debug", "extend"]).describe("'debug' for something not working, 'extend' for adding new behaviour."),
+      className: z.string().optional().describe("Optional class or group name (e.g. '4B')."),
+    },
+  },
+  async ({ studentName, code, question, helpType, className }) => {
+    try {
+      const result = actionSubmitHelp({ studentName, code, question, helpType: helpType as HelpType, className });
+      return { content: [{ type: "text", text: JSON.stringify(result) }] };
+    } catch (err: unknown) {
+      return { content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }], isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "list_requests",
+  {
+    description: "List all student help requests. Filter by status to focus on requests needing review.",
+    inputSchema: {
+      status: z.enum(["queued", "pending_llm", "pending_review", "approved", "rejected", "llm_error"]).optional()
+        .describe("Optional status filter. Omit to list all."),
+    },
+  },
+  async ({ status }) => {
+    const result = actionListRequests(status);
+    return { content: [{ type: "text", text: JSON.stringify(result) }] };
+  }
+);
+
+server.registerTool(
+  "get_request",
+  {
+    description: "Get full details of a student help request: code, question, AI hint, and current status.",
+    inputSchema: {
+      id: z.string().describe("Request UUID returned by submit_help."),
+    },
+  },
+  async ({ id }) => {
+    try {
+      const result = actionGetRequest(id);
+      return { content: [{ type: "text", text: JSON.stringify(result) }] };
+    } catch (err: unknown) {
+      return { content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }], isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "review_request",
+  {
+    description: "Teacher reviews an AI-generated hint: approve it (student sees the hint) or redirect the student to ask in person.",
+    inputSchema: {
+      id: z.string().describe("Request UUID."),
+      decision: z.enum(["approve", "reject"]).describe("'approve' sends the hint to the student. 'reject' redirects them to the teacher."),
+      editedResponse: z.string().optional().describe("Final hint text to send (AI suggestion, edited, or new). Used when approving."),
+      teacherNote: z.string().optional().describe("Private note for the teacher's records. Not shown to the student."),
+    },
+  },
+  async ({ id, decision, editedResponse, teacherNote }) => {
+    try {
+      const result = actionReviewRequest(id, decision, editedResponse, teacherNote);
+      return { content: [{ type: "text", text: JSON.stringify(result) }] };
+    } catch (err: unknown) {
+      return { content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }], isError: true };
+    }
+  }
+);
+
+server.registerTool(
+  "get_response",
+  {
+    description: "Check the status of a help request and retrieve the approved hint when ready. Used to poll for a student's hint.",
+    inputSchema: {
+      id: z.string().describe("Request UUID returned by submit_help."),
+    },
+  },
+  async ({ id }) => {
+    try {
+      const result = actionGetResponse(id);
+      return { content: [{ type: "text", text: JSON.stringify(result) }] };
+    } catch (err: unknown) {
+      return { content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }], isError: true };
+    }
   }
 );
 
