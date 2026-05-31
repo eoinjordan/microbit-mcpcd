@@ -3,6 +3,13 @@ import fs from "fs";
 import path from "path";
 import { spawn } from "child_process";
 import { createHelpDeskRouter, helpDeskStatus } from "./help-desk";
+import {
+  readMakeCodeProject,
+  writeMakeCodeSource,
+  buildMakeCode,
+  validateMakeCodeProject,
+  initMakeCodeProject,
+} from "./makecode";
 
 const app = express();
 app.use(express.json({ limit: "4mb" }));
@@ -163,6 +170,35 @@ app.post("/append_source", (req: Request, res: Response) => {
     res.status(400).json({ error: err?.message || String(err) });
   }
 });
+
+// ─── MakeCode routes ──────────────────────────────────────────────────────────
+
+app.post("/makecode/validate", (req: Request, res: Response) => {
+  try { res.json(validateMakeCodeProject(req.body.projectRoot)); }
+  catch (err: any) { res.status(400).json({ error: err?.message ?? String(err) }); }
+});
+
+app.post("/makecode/read", (req: Request, res: Response) => {
+  try { res.json(readMakeCodeProject(req.body.projectRoot)); }
+  catch (err: any) { res.status(400).json({ error: err?.message ?? String(err) }); }
+});
+
+app.post("/makecode/write", (req: Request, res: Response) => {
+  try { res.json(writeMakeCodeSource(req.body.projectRoot, req.body.relativePath, req.body.content ?? "")); }
+  catch (err: any) { res.status(400).json({ error: err?.message ?? String(err) }); }
+});
+
+app.post("/makecode/build", async (req: Request, res: Response) => {
+  try { res.json(await buildMakeCode(req.body.projectRoot)); }
+  catch (err: any) { res.status(400).json({ error: err?.message ?? String(err) }); }
+});
+
+app.post("/makecode/init", (req: Request, res: Response) => {
+  try { res.json(initMakeCodeProject(req.body.projectRoot, req.body)); }
+  catch (err: any) { res.status(400).json({ error: err?.message ?? String(err) }); }
+});
+
+// ─── CODAL build route ────────────────────────────────────────────────────────
 
 app.post("/build", async (req: Request, res: Response) => {
   try {
